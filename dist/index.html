@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14374d">
+<title>スベってコロんで</title>
+<meta name="description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
+<link rel="canonical" href="https://example.invalid/subette-koronde/">
+<link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
+<link rel="apple-touch-icon" href="./favicon.png" sizes="180x180">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="スベってコロんで">
+<meta property="og:description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
+<meta property="og:url" content="https://example.invalid/subette-koronde/">
+<meta property="og:image" content="https://example.invalid/subette-koronde/ogp.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="「スベってコロんで」。雪の商店街で、黄色い帽子と青緑のマフラーの主人公が足から滑り、コーンが飛び散る。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="スベってコロんで">
+<meta name="twitter:description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
+<meta name="twitter:image" content="https://example.invalid/subette-koronde/ogp.png">
+<meta name="twitter:image:alt" content="「スベってコロんで」。雪の商店街で、黄色い帽子と青緑のマフラーの主人公が足から滑り、コーンが飛び散る。">
+<link rel="stylesheet" href="./style.css?v=peak-12">
+</head>
+<body><main id="screen" data-mode="title">
+<canvas id="ice" aria-label="雪坂商店街の凍結路を滑る3Dゲーム"></canvas>
+<div class="vignette"></div>
+<section id="titleLayer" class="layer title">
+<div class="cover"><div class="edition"><i></i> 雪坂商店街　雪まつり特別競技</div>
+<h1>スベって<span>コロんで</span></h1>
+<p class="catch">転んでからが、本番だ。</p></div>
+<div class="startBox"><div class="sign"><b>小物はなぎ倒せ。車はよけろ！</b><br>車にぶつかるまで、どこまでも大滑走。</div>
+<button class="primary" id="start">スタート</button><button class="textbtn" id="guide">遊び方</button><div id="titleBest" class="best"></div></div></section>
+<section id="hud" class="layer" hidden><div class="topbar"><div class="stats"><small>SCORE</small><strong id="score">0</strong><div id="count">0 個撃破</div></div>
+<div class="hudRight"><div class="mini"><button id="pause" aria-label="一時停止">Ⅱ</button><button id="sound" aria-label="サウンド" aria-pressed="false">音 OFF</button></div><b id="zone">雪まつり広場</b><div id="distance">0 m</div><div id="speed">0 km/h</div></div>
+<div class="indicators"><div id="traffic" hidden></div><div id="combo"></div></div>
+<div id="callout" role="status"></div></div><div id="pop" aria-hidden="true"></div>
+<div class="controls" id="controls"><div class="thumb"><button id="left" aria-label="左に体重移動">◀</button><button id="right" aria-label="右に体重移動">▶</button></div><button class="spin" id="spin" aria-label="スピン、チャージ 0 / 8" disabled>
+<svg class="spinRing" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+<circle class="spinTrack" cx="40" cy="40" r="34"/><circle id="spinFill" cx="40" cy="40" r="34" pathLength="8" stroke-dasharray="0 8" transform="rotate(-90 40 40)" hidden/>
+</svg><b>スピン</b><span id="power">0 / 8</span></button></div>
+<div id="nudge">左右にスライド ／ 矢印キーで操作</div></section>
+<section id="modal" class="shade" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden><div class="sheet"><div class="under">YUKIZAKA ARCADE</div><h2 id="mTitle"></h2><div id="mBody"></div><button id="back" class="primary"></button></div></section>
+<section class="shade result" id="result" hidden><div class="sheet"><div class="resultBody"><div class="under">雪坂商店街 公式記録</div><h2>ゲームオーバー</h2><strong id="reason" class="reason"></strong><div class="ranks"><div class="rank" id="rank">B</div><div><small>トータルスコア</small><strong id="rScore"></strong></div></div><div class="rstats"><div>滑走距離<b id="rDist"></b></div><div>倒した数<b id="rCount"></b></div><div>最大コンボ<b id="rCombo"></b></div><div>最高速度<b class="peakStat"><span id="rPeak">0</span> <small>km/h</small></b></div></div><p id="tip"></p><div id="rBest" class="best"></div></div><div class="resultActions"><button class="primary" id="retry">もう一度滑る <span>➜</span></button><button class="textbtn" id="home">タイトルに戻る</button></div></div></section>
+<noscript>プレイには JavaScript が必要です。</noscript>
+</main><script type="module" src="./app.mjs?v=peak-12"></script></body></html>
