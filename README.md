@@ -1,23 +1,33 @@
 # スベってコロんで
 冬の雪坂商店街を舞台にした、スマホ縦画面優先の3Dスコアアタック。主人公は雪道で転び、起き上がるどころか尻もちの姿勢のまま、ゴールのない凍結路を滑り続ける。小物はなぎ倒して連鎖得点、車は一度でも接触したらゲームオーバー。安全な進路と欲張った得点ルートを毎回選ぶ。
 
-## Mac mini で引き継ぐ
+## ローカル起動
 
-Git と Node.js 20 以上、Python 3 が必要。ゲーム自体に依存ライブラリやビルド工程はなく、`dist/` がそのまま実装・配信元。非公開リポジトリにアクセス可能な GitHub アカウントで実行する。
-
-```sh
-git clone https://github.com/chozo/subette-koronde.git
-cd subette-koronde
-node --test tests/*.test.mjs
-```
-
-別のターミナルでリポジトリのルートから起動し、ブラウザで <http://localhost:8000> を開く。ES モジュールを使うため `file://` で直接開かない。
+Node.js 20 以上が必要。ゲーム自体に実行時の依存ライブラリはない。
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+npm install      # ブラウザ確認（playwright-core）と公開（wrangler）用の開発ツールを入れる
+npm run dev      # http://127.0.0.1:8080/ で起動（別ポートは PORT=8081 npm run dev）
+npm test         # ロジック・描画・UI のテスト（37件）
+npm run build    # 公開用ファイルを dist/subette-koronde/ に生成
+npm run e2e      # ビルド後、インストール済みの Chrome で通しプレイを確認
 ```
 
-Claude Code はリポジトリのルートで `claude` を起動。まずこの README と変更対象のモジュールを読み、変更前後に同じテストを実行する。引き継ぎ時点で37件通過。GitHubのこのチェックアウトを今後の開発の基準にし、別管理の試遊版には自動反映しない。
+ES モジュールを使うため、`index.html` を `file://` で直接開かない。`dist/` はビルドのたびに作り直すので、直接編集しない（Git にも含めない）。
+
+## ファイル構成
+
+```text
+index.html            画面とメタタグ
+src/                  ゲーム本体（*.mjs）と style.css
+public/               favicon.svg / favicon.ico / favicon.png / ogp.png（公開ルート直下に置く）
+tests/                自動テスト
+wrangler.jsonc        Cloudflare Workers の公開設定
+tools/serve.mjs       開発用サーバー
+tools/build-dist.mjs  公開用ファイルの生成
+tools/e2e.mjs         Chrome での動作確認
+tools/ogp/            OGP画像とファビコン（PNG・ICO）の生成
+```
 
 ### 最初の試遊チェック
 
@@ -26,9 +36,18 @@ Claude Code はリポジトリのルートで `claude` を起動。まずこの 
 3. iPhone実機のSafariでは、縦横のレイアウト、ドラッグや方向ボタンとスピンの同時操作、音の切り替えとバックグラウンド復帰を確認する。これまでのスマホ幅のChrome検証と、実機検証は別。
 
 ## ファビコンとSNS共有画像
-- `dist/favicon.ico` はタブ用（16・32・48・64 px）、`dist/favicon.png` はホーム画面用（180 px）。
-- `dist/ogp.png` はSNS共有用の1200×630 px。実際のゲームの街並みと3Dモデルを使用。アートを更新する場合は、Node.js、Python（Pillow）、Noto Sans CJK Bold が入った環境で `python3 artwork/make-social.py` を実行する。フォントのパスは `ICE_SOCIAL_FONT` で指定できる。ゲームの起動にこれらのアート制作依存関係は不要。
-- 初回の公開設定では、現在の仮URL（`example.invalid`）を残さず、`dist/index.html` の canonical・`og:url`・`og:image`・`twitter:image` を実際の公開URLに置き換える。サブディレクトリに置く場合は画像の絶対URLにもそのパスを含める。非公開プレビューのままでは、外部SNSが画像やメタタグを取得できない場合がある。
+- `public/favicon.svg` はタブ用の原寸自由版。`public/favicon.ico` は SVG 非対応ブラウザのタブ用（16・32・48・64 px）、`public/favicon.png` はホーム画面用（180 px）。
+- `public/ogp.png` はSNS共有用の1200×630 px。実際のゲームの街並みと3Dモデルを使用。アートを更新する場合は、Node.js、Python（Pillow）、Noto Sans CJK Bold が入った環境で `npm run ogp` を実行する。Mac ではフォントの場所が既定値と違うため、`ICE_SOCIAL_FONT` でパスを指定する。`favicon.svg` は同スクリプトの図形を変換したもので自動更新されないため、絵柄を変えたら一緒に直す。ゲームの起動にこれらのアート制作依存関係は不要。
+- `index.html` の canonical・`og:url`・`og:image`・`twitter:image` は、公開URLの `https://game.chozo.net/subette-koronde/` を指す。公開先を変える場合は一緒に直す。
+
+## 公開（Cloudflare Workers）
+
+公開URLは <https://game.chozo.net/subette-koronde/>。Worker 名は `subette-koronde` で、`game.chozo.net/subette-koronde` と `game.chozo.net/subette-koronde/*` のルートだけを受け持つ（workers.dev は使わない）。GitHub への push では配信されない。
+
+```sh
+npm run deploy   # dist/ を作り直してから公開
+E2E_URL=https://game.chozo.net/subette-koronde/ npm run e2e   # 公開版の通しプレイを確認
+```
 
 ## 遊び方と仕様
 - 普通に歩き出し、凍った路面で足が前に出て尻もちをつき、座ったまま足を先頭に自動滑走。道路を左右にドラッグして体重移動する。画面下の左右ボタン長押し、または矢印 / A・D キーでも操作可能。指を離すと横の慣性が徐々に収まる。
@@ -45,13 +64,13 @@ Claude Code はリポジトリのルートで `claude` を起動。まずこの 
 ## 設計と引き継ぎ
 | ファイル | 役割 |
 |---|---|
-| dist/run.mjs | DOM非依存の固定120Hzシミュレーション、慣性・路面・コンボ・飛散・終了・配置 |
-| dist/traffic.mjs | 再現可能な交通配置、独立した車速、相対運動の連続衝突判定、警告 |
-| dist/mesh.mjs | 自作ポリゴン描画、近接面クリップ、光源／深度、WebGLとCanvas2Dソフトウェア描画 |
-| dist/model.mjs | 関節モデルの歩行、転倒、滑走、スピン、ニット帽・マフラー、小物5種類と交通車両 |
-| dist/scene.mjs | 追従カメラ、氷面・雪山・街並み・雪まつり飾り・交差点・車・接触時のコミック演出 |
-| dist/app.mjs | フレーム更新、ドラッグ／ボタン／キー、UI、合成効果音、記録保存 |
-| dist/index.html, style.css | 日本語UI・両画面向き・セーフエリア・動き軽減設定 |
+| src/run.mjs | DOM非依存の固定120Hzシミュレーション、慣性・路面・コンボ・飛散・終了・配置 |
+| src/traffic.mjs | 再現可能な交通配置、独立した車速、相対運動の連続衝突判定、警告 |
+| src/mesh.mjs | 自作ポリゴン描画、近接面クリップ、光源／深度、WebGLとCanvas2Dソフトウェア描画 |
+| src/model.mjs | 関節モデルの歩行、転倒、滑走、スピン、ニット帽・マフラー、小物5種類と交通車両 |
+| src/scene.mjs | 追従カメラ、氷面・雪山・街並み・雪まつり飾り・交差点・車・接触時のコミック演出 |
+| src/app.mjs | フレーム更新、ドラッグ／ボタン／キー、UI、合成効果音、記録保存 |
+| index.html, src/style.css | 日本語UI・両画面向き・セーフエリア・動き軽減設定 |
 | tests/ | ロジック、独立スクリプト操縦の難易度比較、3D描画、結果・再挑戦・再読込の回帰 |
 
 小物は `SPOTS` の編隊を組み合わせ、32行ごとに順番・左右を変えながら、前方約127mを6行単位で先読み。車は4通りの種類が一巡するまとまりを、並び順・方向・危険な車線を変えながら生成する。先へ進むほど車と車の間隔が約43〜49mから31〜37mに縮み、巡航速度は序盤の約44 km/hから、500m付近で約105 km/h、1km付近で約136 km/hへ上がる（路面による変動あり）。HUDに実速を表示し、後半の横断車は道をふさぐ位置も変化する。横断車は交差点の手前から等速で横切り、対向／同方向車の速度も起動後はプレイヤーを追尾しない。衝突は相対移動線分と、キャラクターの体幅を加えた車体長方形の交差を固定120Hzで検査。スコア処理より先に接触位置で世界を止める。過ぎた車・小物・路面を破棄するので、長く遊んでも全走行履歴は保持しない。
@@ -61,4 +80,4 @@ Claude Code はリポジトリのルートで `claude` を起動。まずこの 
 - 目先の得点物と危険車線を見て左右を選ぶテスト操縦では、通常の入力だけで2,500m超（90,880点）。全4車種に繰り返し遭遇し、旧456m地点を越えても走行・得点・衝突は有効。これは自動試験であり、実プレイヤーの平均記録ではない。
 
 ## 検証
-自動試験はオフラインで実行可能。30/60/120fpsでの再現性、車4種の接触／すれ違い／停車／衝突時の得点凍結／警告、1.2kmを越える回避走行と生成数の上限、距離に応じた加速、固定37ルートで衝突すること、連鎖とスピン境界、二重加点防止、結果・再挑戦・自己ベスト再読込、縦横の描画・深度などを確認する。スマホ実機ではSafariのドラッグ、二本指（方向＋スピン）、着信等からの復帰、音ON/OFFを追加検証すること。PCブラウザのスマホ表示は実機の性能やタッチ感を保証しない。
+`npm test` はオフラインで実行可能。`npm run e2e` は縦390×844・360×640、PC 1280×800、横844×390で、開始・一時停止・衝突・結果・再挑戦・自己ベスト保存を確認する（`npm run e2e -- <フォルダ>` でスクリーンショットを保存）。30/60/120fpsでの再現性、車4種の接触／すれ違い／停車／衝突時の得点凍結／警告、1.2kmを越える回避走行と生成数の上限、距離に応じた加速、固定37ルートで衝突すること、連鎖とスピン境界、二重加点防止、結果・再挑戦・自己ベスト再読込、縦横の描画・深度などを確認する。スマホ実機ではSafariのドラッグ、二本指（方向＋スピン）、着信等からの復帰、音ON/OFFを追加検証すること。PCブラウザのスマホ表示は実機の性能やタッチ感を保証しない。

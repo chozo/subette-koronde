@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {projector,rasterizer,BGR} from '../dist/mesh.mjs'
-import {draw} from '../dist/scene.mjs'
-import {Run} from '../dist/run.mjs'
+import {projector,rasterizer,BGR} from '../src/mesh.mjs'
+import {draw} from '../src/scene.mjs'
+import {Run} from '../src/run.mjs'
 import {readFileSync,existsSync} from 'node:fs'
 test('software renderer writes opaque, varied imagery at mobile and desktop ratios',()=>{
  for(const [w,h] of [[135,240],[240,135],[150,150]]){
@@ -28,16 +28,16 @@ test('Z buffer puts nearer triangles on top regardless of submission order',()=>
  }
 })
 test('all app selectors exist and the game has no third-party runtime dependency',()=>{
- const index=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8'),app=readFileSync(new URL('../dist/app.mjs',import.meta.url),'utf8')
+ const index=readFileSync(new URL('../index.html',import.meta.url),'utf8'),app=readFileSync(new URL('../src/app.mjs',import.meta.url),'utf8')
  for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(index.includes('id="'+m[1]+'"'),m[1])
  // Canonical/social card URLs are declarations for crawlers rather than runtime fetches.
  const runtimeHTML=index.replace(/^<(?:meta (?:property="og:|name="twitter:)|link rel="canonical")[^>]*>\s*$/gm,'')
- for(const m of runtimeHTML.matchAll(/(?:src|href)="([^"]+)"/g))assert.ok(existsSync(new URL('../dist/'+m[1].split('?')[0],import.meta.url)))
+ for(const m of runtimeHTML.matchAll(/(?:src|href)="([^"]+)"/g)){const path=m[1].split('?')[0];assert.ok(['../','../public/'].some(dir=>existsSync(new URL(dir+path,import.meta.url))),path)}
  assert.doesNotMatch(runtimeHTML+app,/https?:\/\//)
 })
 
 test('all four detailed vehicle orientations render opaque surfaces in a mobile viewport',async()=>{
- const {vehicle}=await import('../dist/model.mjs'),{encounter}=await import('../dist/traffic.mjs')
+ const {vehicle}=await import('../src/model.mjs'),{encounter}=await import('../src/traffic.mjs')
  const w=180,h=300,out=[]
  for(let id=0;id<4;id++){
   const c=encounter(id,18);c.x=0;c.s=18;c.active=true
@@ -51,7 +51,7 @@ test('all four detailed vehicle orientations render opaque surfaces in a mobile 
 })
 
 test('crash launch follows the impact side, arcs above the road, then settles without moving the collision point',async()=>{
- const {crashPose}=await import('../dist/model.mjs')
+ const {crashPose}=await import('../src/model.mjs')
  const g=new Run();g.phase='crash';g.x=-1.4;g.s=75;g.crash={kind:'cross',away:1}
  const a=crashPose(g,false,0),b=crashPose(g,false,.66),c=crashPose(g,false,1.85),gentle=crashPose(g,true,.66)
  assert.equal(a.x,-1.4);assert.equal(a.y,0)
@@ -62,7 +62,7 @@ test('crash launch follows the impact side, arcs above the road, then settles wi
 })
 
 test('tracking camera keeps the airborne character in frame on phone and desktop',async()=>{
- const {kid,crashPose}=await import('../dist/model.mjs')
+ const {kid,crashPose}=await import('../src/model.mjs')
  for(const [w,h] of [[320,568],[390,844],[844,390],[1363,935]]){
   const r=projector(w,h,{begin(){},end(){},tri(){}})
   for(const [x,kind,away] of [[-4.4,'parked',1],[4.4,'parked',-1],[0,'cross',1],[-1,'oncoming',-1],[3.2,'forward',1]]){
@@ -80,7 +80,7 @@ test('tracking camera keeps the airborne character in frame on phone and desktop
 })
 
 test('production stylesheet is CSS, not script, and includes every screen and speed HUD',()=>{
- const css=readFileSync(new URL('../dist/style.css',import.meta.url),'utf8')
+ const css=readFileSync(new URL('../src/style.css',import.meta.url),'utf8')
  assert.match(css,/^:root\s*\{/)
  assert.doesNotMatch(css,/^(?:import\s*\{|const\s|function\s)/m)
  for(const selector of ['#screen','.title','.topbar','.indicators','.controls','#speed','.shade','.sheet','[hidden]']){
@@ -89,8 +89,8 @@ test('production stylesheet is CSS, not script, and includes every screen and sp
 })
 
 test('compact standing pose lowers into a seated, feet-first slide without a half turn',async()=>{
- const {slideStance}=await import('../dist/model.mjs')
- const {FALL_TIME,SEAT_BEAT}=await import('../dist/run.mjs')
+ const {slideStance}=await import('../src/model.mjs')
+ const {FALL_TIME,SEAT_BEAT}=await import('../src/run.mjs')
  const g=new Run()
  const pose=(phase,p=0)=>{g.phase=phase;g.phaseTime=p*FALL_TIME;return slideStance(g)}
  const walk=pose('walk'),early=pose('fall',.35),sit=pose('fall',SEAT_BEAT),end=pose('fall',1),run=pose('run')
@@ -100,7 +100,7 @@ test('compact standing pose lowers into a seated, feet-first slide without a hal
  assert.deepEqual(end,run)
  for(const [w,h] of [[320,568],[390,844],[844,390]]){
   const r=projector(w,h,{begin(){},end(){},tri(...a){assert.ok(a.every(Number.isFinite))}})
-  const {kid}=await import('../dist/model.mjs')
+  const {kid}=await import('../src/model.mjs')
   for(const [phase,p] of [['walk',.4],['fall',.45],['fall',.8],['run',0]]){
    pose(phase,p);draw(r,g,.8)
    const head=kid(r,g,.8),[x,y]=r.project(head.x,head.y,head.z)
@@ -110,7 +110,7 @@ test('compact standing pose lowers into a seated, feet-first slide without a hal
 })
 
 test('cover scarf is one anchored cloth with visible trim and fringes at phone sizes',async()=>{
- const {kid}=await import('../dist/model.mjs')
+ const {kid}=await import('../src/model.mjs')
  for(const [w,h] of [[320,568],[390,800],[667,375]]){
   const r=projector(w,h,{begin(){},end(){},tri(){}})
   const game=new Run();draw(r,game,.4,true)

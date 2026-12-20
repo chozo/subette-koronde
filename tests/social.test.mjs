@@ -2,8 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const dist=name=>readFileSync(new URL('../dist/'+name,import.meta.url))
-const html=dist('index.html').toString('utf8')
+const file=path=>readFileSync(new URL('../'+path,import.meta.url))
+const html=file('index.html').toString('utf8')
 const meta=Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)">/g)].map(([,key,value])=>[key,value]))
 function pngSize(bytes){
  assert.deepEqual(bytes.subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]))
@@ -28,15 +28,17 @@ test('HTML advertises the 1200×630 game artwork for OGP and large social cards'
  assert.match(meta['og:image:alt'],/マフラー.*コーン/)
  assert.equal(meta['twitter:image:alt'],meta['og:image:alt'])
  assert.equal(meta['og:image:type'],'image/png')
- assert.deepEqual(pngSize(dist('ogp.png')),[1200,630])
+ assert.deepEqual(pngSize(file('public/ogp.png')),[1200,630])
  assert.deepEqual([+meta['og:image:width'],+meta['og:image:height']],[1200,630])
 })
 
 test('relative site icons include every declared size and the iOS home screen size',()=>{
  assert.match(html,/<link rel="icon" href="\.\/favicon\.ico" type="image\/x-icon" sizes="16x16 32x32 48x48 64x64">/)
+ assert.match(html,/<link rel="icon" href="\.\/favicon\.svg" type="image\/svg\+xml">/)
+ assert.match(file('public/favicon.svg').toString('utf8'),/^<svg [^>]*viewBox="0 0 128 128"/)
  assert.match(html,/<link rel="apple-touch-icon" href="\.\/favicon\.png" sizes="180x180">/)
- assert.deepEqual(pngSize(dist('favicon.png')),[180,180])
- const ico=dist('favicon.ico')
+ assert.deepEqual(pngSize(file('public/favicon.png')),[180,180])
+ const ico=file('public/favicon.ico')
  assert.equal(ico.readUInt32LE(0),0x00010000)
  assert.equal(ico.readUInt16LE(4),4)
  for(const [i,size] of [16,32,48,64].entries()){

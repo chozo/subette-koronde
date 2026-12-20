@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Run,clamp,CAP,STEP,cruisingSpeed} from '../dist/run.mjs'
-import {VEHICLES,encounter,extents,touchFraction,wakeCar,warning} from '../dist/traffic.mjs'
+import {Run,clamp,CAP,STEP,cruisingSpeed} from '../src/run.mjs'
+import {VEHICLES,encounter,extents,touchFraction,wakeCar,warning} from '../src/traffic.mjs'
 function solitary(i){
  const g=new Run();g.start();Object.assign(g,{phase:'run',s:0,nextAt:Infinity,nextRow:9999,tiles:[],props:[],cars:[]})
  const c=encounter(i,5);Object.assign(c,{active:true,x:0,s:5});g.cars.push(c)

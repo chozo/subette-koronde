@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-const html=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8')
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8')
 async function mockPlatform(storage,label){
  let raf=null,now=performance.now()
  const elements=new Map(),winHandlers=new Map()
@@ -18,7 +18,7 @@ async function mockPlatform(storage,label){
  for(const id of ['result','hud','modal'])elements.get(id).hidden=true
  const d={getElementById:id=>elements.get(id),createElement:tag=>element(tag),addEventListener(){},hidden:false}
  Object.assign(globalThis,{window:{devicePixelRatio:1},document:d,matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>winHandlers.set(k,fn),requestAnimationFrame:cb=>{raf=cb},localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}})
- await import('../dist/app.mjs?ui='+label)
+ await import('../src/app.mjs?ui='+label)
  return {el:id=>elements.get(id),frame(ms=250){assert.ok(raf);now+=ms;raf(now)},key(code){winHandlers.get('keydown')?.({code,preventDefault(){}})},finish(){for(let i=0;i<300&&elements.get('result').hidden;i++){now+=250;raf(now)}assert.equal(elements.get('result').hidden,false)}}
 }
 test('UI survives title → how-to → walk → fall → pause → score → results → retry, keeps best on re-open',async()=>{

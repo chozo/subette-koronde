@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Run,STEP,CAP,LINK,SPOTS,makeCourse,rank,multiplier,clamp,targets} from '../dist/run.mjs'
+import {Run,STEP,CAP,LINK,SPOTS,makeCourse,rank,multiplier,clamp,targets} from '../src/run.mjs'
 
 function finish(policy=()=>0,g=new Run(),hz=60){
  g.start()

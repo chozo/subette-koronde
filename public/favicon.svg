@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<rect x="1" y="1" width="126" height="126" rx="31" fill="#102f48"/>
+<rect x="6" y="6" width="116" height="116" rx="27" fill="#228cba"/>
+<rect x="10" y="10" width="108" height="108" rx="24" fill="#b8f4fa"/>
+<polygon points="10,95 47,60 116,60 116,99 105,117 29,117" fill="#72d9e9"/>
+<ellipse cx="80.5" cy="106" rx="28.5" ry="5" fill="#3195b7"/>
+<rect x="53" y="88" width="55" height="19" rx="9" fill="#273a55"/>
+<rect x="56" y="87" width="49" height="16" rx="8" fill="#fc4f47"/>
+<ellipse cx="79.5" cy="67" rx="28.5" ry="27" fill="#153650"/>
+<ellipse cx="79" cy="69.5" rx="24" ry="24.5" fill="#ec8a62"/>
+<ellipse cx="81" cy="65.5" rx="23" ry="21.5" fill="#ffd29c"/>
+<ellipse cx="67.5" cy="66.5" rx="4.5" ry="6.5" fill="#153650"/>
+<ellipse cx="88.5" cy="66.5" rx="4.5" ry="6.5" fill="#153650"/>
+<ellipse cx="69.5" cy="63" rx="1.5" ry="2" fill="#fffced"/>
+<ellipse cx="90.5" cy="63" rx="1.5" ry="2" fill="#fffced"/>
+<ellipse cx="64" cy="76.5" rx="5" ry="2.5" fill="#f37f71"/>
+<ellipse cx="95" cy="75.5" rx="5" ry="2.5" fill="#f37f71"/>
+<ellipse cx="77.5" cy="40.5" rx="25.5" ry="19.5" fill="#153650"/>
+<ellipse cx="78" cy="40" rx="22" ry="18" fill="#fb9b25"/>
+<ellipse cx="76.5" cy="37.5" rx="19.5" ry="14.5" fill="#ffbe2c"/>
+<ellipse cx="79.5" cy="23.5" rx="9.5" ry="9.5" fill="#153650"/>
+<ellipse cx="80" cy="20.5" rx="7" ry="7.5" fill="#fffced"/>
+<rect x="46" y="45" width="63" height="15" rx="6" fill="#153650"/>
+<rect x="49" y="44" width="57" height="12" rx="4" fill="#ffca3d"/>
+<polygon points="54,47 62,46 64,54 56,55" fill="#ffe998"/>
+<polygon points="66,46 74,45 76,54 68,54" fill="#ffe998"/>
+<polygon points="80,46 88,45 90,54 82,54" fill="#ffe998"/>
+<polygon points="63,77 57,99 19,98 13,87 25,75 44,80" fill="#153650"/>
+<polygon points="54,83 54,95 21,94 17,87 27,79 43,84" fill="#07a9b7"/>
+<polygon points="25,79 32,81 28,94 21,93 18,88" fill="#aef7ec"/>
+<polygon points="33,82 38,83 35,94 30,94" fill="#69e3dd"/>
+<rect x="51" y="77" width="56" height="18" rx="7" fill="#153650"/>
+<rect x="54" y="79" width="51" height="12" rx="5" fill="#008393"/>
+<rect x="55" y="79" width="48" height="6" rx="3" fill="#33d0d0"/>
+</svg>

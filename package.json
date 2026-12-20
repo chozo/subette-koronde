@@ -1,0 +1,17 @@
+{
+  "name": "subette-koronde",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/build-dist.mjs",
+    "e2e": "npm run build && node tools/e2e.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "ogp": "python3 tools/ogp/make-social.py"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "wrangler": "^4.176.0"
+  }
+}

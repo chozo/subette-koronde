@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline artwork; requires Node.js + Pillow + Noto Sans CJK JP (Bold).
-Run from any directory: python3 artwork/make-social.py"""
+Run from any directory: python3 tools/ogp/make-social.py"""
 from pathlib import Path
 import math
 import os
@@ -10,7 +10,7 @@ import subprocess
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
-DIST = HERE.parent / 'dist'
+PUBLIC = HERE.parent.parent / 'public'
 FONT = os.environ.get('ICE_SOCIAL_FONT', '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc')
 S = 2
 LANCZOS = Image.Resampling.LANCZOS
@@ -115,7 +115,7 @@ def cover():
     d.rounded_rectangle(box((47,421,54,474)),radius=3*S,fill='#fb5d37')
     d.text(box((71,449)),'転んでからが、本番だ。',font=font(28),anchor='lm',fill=NAVY)
     img.alpha_composite(lockup.rotate(5,BICUBIC,expand=True),box((25,35)))
-    img.convert('RGB').resize((1200,630),LANCZOS).save(DIST/'ogp.png',optimize=True)
+    img.convert('RGB').resize((1200,630),LANCZOS).save(PUBLIC/'ogp.png',optimize=True)
 
 def favicon():
     # Deliberately simplify to the yellow knit cap and teal scarf silhouette.
@@ -161,8 +161,8 @@ def favicon():
     rect((51,77,107,95),7,NAVY)
     rect((54,79,105,91),5,'#008393')
     rect((55,79,103,85),3,'#33d0d0')
-    im.resize((180,180), LANCZOS).save(DIST/'favicon.png',optimize=True)
-    im.resize((64,64), LANCZOS).save(DIST/'favicon.ico',sizes=[(16,16),(32,32),(48,48),(64,64)])
+    im.resize((180,180), LANCZOS).save(PUBLIC/'favicon.png',optimize=True)
+    im.resize((64,64), LANCZOS).save(PUBLIC/'favicon.ico',sizes=[(16,16),(32,32),(48,48),(64,64)])
 
 if __name__=='__main__':
     cover()

@@ -6,15 +6,17 @@
 <meta name="theme-color" content="#14374d">
 <title>スベってコロんで</title>
 <meta name="description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
-<link rel="canonical" href="https://example.invalid/subette-koronde/">
+<link rel="canonical" href="https://game.chozo.net/subette-koronde/">
 <link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./favicon.png" sizes="180x180">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="スベってコロんで">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="スベってコロんで">
 <meta property="og:description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
-<meta property="og:url" content="https://example.invalid/subette-koronde/">
-<meta property="og:image" content="https://example.invalid/subette-koronde/ogp.png">
+<meta property="og:url" content="https://game.chozo.net/subette-koronde/">
+<meta property="og:image" content="https://game.chozo.net/subette-koronde/ogp.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -22,9 +24,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="スベってコロんで">
 <meta name="twitter:description" content="転んでからが、本番だ。凍った商店街で小物をなぎ倒し、車をかわして滑り続ける3Dスコアアタック。">
-<meta name="twitter:image" content="https://example.invalid/subette-koronde/ogp.png">
+<meta name="twitter:image" content="https://game.chozo.net/subette-koronde/ogp.png">
 <meta name="twitter:image:alt" content="「スベってコロんで」。雪の商店街で、黄色い帽子と青緑のマフラーの主人公が足から滑り、コーンが飛び散る。">
-<link rel="stylesheet" href="./style.css?v=peak-12">
+<link rel="stylesheet" href="./src/style.css?v=peak-12">
 </head>
 <body><main id="screen" data-mode="title">
 <canvas id="ice" aria-label="雪坂商店街の凍結路を滑る3Dゲーム"></canvas>
@@ -47,4 +49,4 @@
 <section id="modal" class="shade" role="dialog" aria-modal="true" aria-labelledby="mTitle" hidden><div class="sheet"><div class="under">YUKIZAKA ARCADE</div><h2 id="mTitle"></h2><div id="mBody"></div><button id="back" class="primary"></button></div></section>
 <section class="shade result" id="result" hidden><div class="sheet"><div class="resultBody"><div class="under">雪坂商店街 公式記録</div><h2>ゲームオーバー</h2><strong id="reason" class="reason"></strong><div class="ranks"><div class="rank" id="rank">B</div><div><small>トータルスコア</small><strong id="rScore"></strong></div></div><div class="rstats"><div>滑走距離<b id="rDist"></b></div><div>倒した数<b id="rCount"></b></div><div>最大コンボ<b id="rCombo"></b></div><div>最高速度<b class="peakStat"><span id="rPeak">0</span> <small>km/h</small></b></div></div><p id="tip"></p><div id="rBest" class="best"></div></div><div class="resultActions"><button class="primary" id="retry">もう一度滑る <span>➜</span></button><button class="textbtn" id="home">タイトルに戻る</button></div></div></section>
 <noscript>プレイには JavaScript が必要です。</noscript>
-</main><script type="module" src="./app.mjs?v=peak-12"></script></body></html>
+</main><script type="module" src="./src/app.mjs?v=peak-12"></script></body></html>

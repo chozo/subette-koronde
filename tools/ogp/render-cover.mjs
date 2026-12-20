@@ -1,9 +1,9 @@
 // Offline cover photography using this game's own software renderer and models.
 // Outputs 2x RGBA layers to stdout; make-social.py adds the title & layout.
-import {rasterizer,projector} from '../dist/mesh.mjs'
-import {draw} from '../dist/scene.mjs'
-import {kid,prop} from '../dist/model.mjs'
-import {Run} from '../dist/run.mjs'
+import {rasterizer,projector} from '../../src/mesh.mjs'
+import {draw} from '../../src/scene.mjs'
+import {kid,prop} from '../../src/model.mjs'
+import {Run} from '../../src/run.mjs'
 
 const layer=process.argv[2], S=2
 const [w,h]=layer==='street'?[1200,630]:layer==='rider'?[620,510]:[240,240]
