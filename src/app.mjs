@@ -7,19 +7,25 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 let r,last=0,clock=0,uiMode='',modal='',sound=false,audio=null,callTime=0,call='',lastScore=-1,nextFrame=0
 let lastKmh=-1,lastPowerState=''
 let target=null,dragID=null,originX=0,originLane=0,hold=new Map(),keys=new Set()
+let manual=false,capture=false,promoEvents=[],sounds=[],sparks=[]
 let best=0;try{best=Math.max(0,Number(localStorage.getItem('yukizaka.endless.best.v1'))||0);sound=localStorage.getItem('yukizaka.sound.v1')==='on'}catch{}
 const n=v=>v.toLocaleString('ja-JP')
 function size(){r=view.resize(screen.clientWidth,screen.clientHeight);nextFrame=0}
 function soundLabel(){$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-pressed',String(sound))}
 function warmAudio(){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}}
-function beep(f=440,len=.1,type='sine',to=f,loud=.045){if(!sound||!audio||audio.state!=='running')return
- const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
+function beep(...args){
+ if(capture){sounds.push({name:'beep',args});return}
+ if(sound&&audio&&audio.state==='running')playBeep(audio,args,audio.currentTime)
+}
+// 普段の再生と告知動画の書き出しで同じ音を使うため、出力先と時刻を受け取る。
+function playBeep(audio,[f=440,len=.1,type='sine',to=f,loud=.045],t){
+ const osc=audio.createOscillator(),gain=audio.createGain()
  osc.type=type;osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(to,t+len)
  gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(loud,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+len+.02);osc.connect(gain);gain.connect(audio.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start(t);osc.stop(t+len+.03)
 }
 function resetInputs(){keys.clear();hold.clear();target=null;dragID=null;for(const el of [$('left'),$('right')])el.classList.remove('on')}
 function hint(t,sec=.86){call=t;callTime=sec}
-function start(){warmAudio();resetInputs();modal='';$('modal').hidden=true;game.start();lastScore=-1;callTime=0;$('pop').replaceChildren();sync()}
+function start(){warmAudio();resetInputs();modal='';$('modal').hidden=true;game.start();lastScore=-1;callTime=0;sparks=[];$('pop').replaceChildren();sync()}
 function openModal(type){
  if(modal)return
  if(type==='pause'&&!['walk','fall','run','crash'].includes(game.phase))return
@@ -62,6 +68,7 @@ function sync(){
 }
 function feedback(){
  const events=game.events.splice(0);let hit=null
+ if(manual)promoEvents.push(...events.map(e=>({...e,type:e.kind})))
  for(const e of events){
  if(e.kind==='slip'){hint('つるっ…！',.82);beep(380,.16,'triangle',132)}
  if(e.kind==='seat'){hint('すってん！',.74);beep(280,.12,'triangle',97)}
@@ -75,7 +82,7 @@ function feedback(){
  if(e.kind==='crash'){hint('ドン！',.53);resetInputs();beep(198,.24,'triangle',54)}
  }
  if(hit&&r){
-  const [x,y]=r.project(hit.x,1.55,game.s-hit.s),node=document.createElement('i');node.className='spark';node.textContent=(hit.depth?'連鎖 ':'')+'+'+n(hit.points);node.style.left=clamp(x/r.width*100,9,91)+'%';node.style.top=clamp(y/r.height*100,26,78)+'%';$('pop').appendChild(node);setTimeout(()=>node.remove(),730)
+  const [x,y]=r.project(hit.x,1.55,game.s-hit.s),node=document.createElement('i');node.className='spark';node.textContent=(hit.depth?'連鎖 ':'')+'+'+n(hit.points);node.style.left=clamp(x/r.width*100,9,91)+'%';node.style.top=clamp(y/r.height*100,26,78)+'%';$('pop').appendChild(node);sparks.push({node,until:clock+.73})
   beep(hit.depth?400:240+Math.min(hit.chain,20)*17,.066,'triangle',hit.depth?770:370,.033)
  }
 }
@@ -86,13 +93,18 @@ function steer(){
  if(target!==null){const delta=target-game.x;return clamp(delta*2.6-game.vx*.11,-1,1)}
  return 0
 }
+function update(dt){
+ clock+=Math.min(dt,.08);callTime-=Math.min(dt,.25);game.advance(dt,steer());feedback()
+ sparks=sparks.filter(({node,until})=>clock<until||(node.remove(),false))
+}
 function frame(now){
+ requestAnimationFrame(frame)
+ if(manual)return
  const dt=last?Math.max(0,(now-last)/1000):0;last=now
- if(!modal){clock+=Math.min(dt,.08);callTime-=Math.min(dt,.25);game.advance(dt,steer());feedback()}
+ if(!modal)update(dt)
  sync()
  // The static title/result render less frequently; gameplay uses the native refresh rate.
  if(r&&now>=nextFrame){draw(r,game,clock,reduced);nextFrame=now+(game.phase==='title'||game.phase==='result'||modal?(reduced?500:45):0)}
- requestAnimationFrame(frame)
 }
 $('start').onclick=start;$('retry').onclick=start;$('home').onclick=()=>{resetInputs();game.reset();sync()}
 $('pause').onclick=()=>openModal('pause');$('guide').onclick=()=>openModal('help');$('back').onclick=closeModal;$('spin').onclick=()=>game.trigger()
@@ -102,11 +114,28 @@ for(const [id,sign] of [['left',-1],['right',1]]){
  const release=e=>{hold.delete(e.pointerId);el.classList.remove('on')}
  for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,release)
 }
-canvas.addEventListener('pointerdown',e=>{if(modal||game.phase!=='run'||dragID!==null)return;dragID=e.pointerId;originX=e.clientX;originLane=game.x;target=originLane;canvas.setPointerCapture(dragID)})
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==dragID)return;target=clamp(originLane+(e.clientX-originX)/Math.min(screen.clientWidth*.65,390)*9.1,-4.5,4.5)})
-for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===dragID){dragID=null;target=null}})
+function dragStart(id,x){if(modal||game.phase!=='run'||dragID!==null)return false;dragID=id;originX=x;originLane=game.x;target=originLane;return true}
+function dragMove(id,x){if(id!==dragID)return;target=clamp(originLane+(x-originX)/Math.min(screen.clientWidth*.65,390)*9.1,-4.5,4.5)}
+function dragEnd(id){if(id===dragID){dragID=null;target=null}}
+canvas.addEventListener('pointerdown',e=>{if(dragStart(e.pointerId,e.clientX))canvas.setPointerCapture(e.pointerId)})
+canvas.addEventListener('pointermove',e=>dragMove(e.pointerId,e.clientX))
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>dragEnd(e.pointerId))
 addEventListener('keydown',e=>{if(e.code==='Escape'){if(modal)closeModal();else openModal('pause');return}if(modal||game.phase!=='run')return
  if(['ArrowLeft','ArrowRight','KeyA','KeyD','Space'].includes(e.code)){e.preventDefault();if(e.code==='Space'&&!e.repeat)game.trigger();else keys.add(e.code)}
 });addEventListener('keyup',e=>keys.delete(e.code))
-document.addEventListener('visibilitychange',()=>{if(document.hidden)openModal('pause')});addEventListener('blur',()=>{if(uiMode==='play')openModal('pause')})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!manual)openModal('pause')});addEventListener('blur',()=>{if(uiMode==='play'&&!manual)openModal('pause')})
 addEventListener('resize',size);size();soundLabel();sync();requestAnimationFrame(frame)
+
+// 告知動画の撮影用（tools/promo/）。?promo=1 で開いたときだけ使える。通常のプレイには影響しない。
+if(new URLSearchParams(globalThis.location?.search).has('promo'))window.__game={
+ manual(on){manual=on;last=0},
+ step(dt){update(dt);sync();draw(r,game,clock,reduced)},
+ start,spin:()=>game.trigger(),
+ touchDown:x=>dragStart('promo',x),touchMove:x=>dragMove('promo',x),touchUp:()=>dragEnd('promo'),
+ state:()=>({phase:game.phase,phaseTime:game.phaseTime,s:game.s,x:game.x,vx:game.vx,speed:game.speed,charge:game.charge,spin:game.spin,chain:game.chain,score:game.score,
+  cars:game.cars.filter(c=>!c.retired).map(({id,kind,x,s,vx,vs,dir,active})=>({id,kind,x,s,vx,vs,dir,active})),
+  props:game.props.filter(p=>!p.hit&&p.s>game.s&&p.s<game.s+60).map(({x,s})=>({x,s})),
+  tiles:game.tiles.filter(t=>!t.spent&&t.s>game.s&&t.s<game.s+60).map(({x,s,kind})=>({x,s,kind}))}),
+ drainEvents:()=>promoEvents.splice(0),
+ audio:{capture(on){capture=on},drain:()=>sounds.splice(0),render:(ctx,name,args,when)=>playBeep(ctx,args,when)}
+}

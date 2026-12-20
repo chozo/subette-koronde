@@ -6,7 +6,7 @@
 Node.js 20 以上が必要。ゲーム自体に実行時の依存ライブラリはない。
 
 ```sh
-npm install      # ブラウザ確認（playwright-core）と公開（wrangler）用の開発ツールを入れる
+npm install      # ブラウザ確認（playwright-core）・公開（wrangler）・動画（ffmpeg-static）用の開発ツールを入れる
 npm run dev      # http://127.0.0.1:8080/ で起動（別ポートは PORT=8081 npm run dev）
 npm test         # ロジック・描画・UI のテスト（37件）
 npm run build    # 公開用ファイルを dist/subette-koronde/ に生成
@@ -27,6 +27,7 @@ tools/serve.mjs       開発用サーバー
 tools/build-dist.mjs  公開用ファイルの生成
 tools/e2e.mjs         Chrome での動作確認
 tools/ogp/            OGP画像とファビコン（PNG・ICO）の生成
+tools/promo/          告知動画の撮影・台本・曲
 ```
 
 ### 最初の試遊チェック
@@ -48,6 +49,20 @@ tools/ogp/            OGP画像とファビコン（PNG・ICO）の生成
 npm run deploy   # dist/ を作り直してから公開
 E2E_URL=https://game.chozo.net/subette-koronde/ npm run e2e   # 公開版の通しプレイを確認
 ```
+
+## 告知動画
+
+縦型（1080×1920、30fps、約28秒）の告知動画を、実際のゲーム画面を1コマずつ撮って作る。インストール済みの Google Chrome を使う。
+
+```sh
+npm run promo                                    # 全コマを撮って書き出す
+PROMO_EVERY=12 npm run promo                     # 12コマおきの一覧だけ作る（構成の確認用）
+PROMO_ENCODE_ONLY=1 node tools/promo/record.mjs  # 撮り直さずに音と書き出しだけやり直す
+```
+
+出力先はリポジトリの外の `../video/`（`subette-koronde-promo.mp4`、表紙の `-cover.jpg`、確認用の `-sheet.jpg`）。台本は `tools/promo/scenario.js`、見た目は `promo.css`、曲は `make-bgm.mjs`。曲は一から合成していて、外部の音源は使っていない。車のよけ方や速度を変えると自動操縦の走りも変わるので、撮影が「想定外の衝突」で止まったら台本を直す。
+
+撮影では `?promo=1` を付けて開いたときだけ使える `window.__game`（`src/app.mjs` の末尾）でゲームを進める。通常のプレイには影響しない。
 
 ## 遊び方と仕様
 - 普通に歩き出し、凍った路面で足が前に出て尻もちをつき、座ったまま足を先頭に自動滑走。道路を左右にドラッグして体重移動する。画面下の左右ボタン長押し、または矢印 / A・D キーでも操作可能。指を離すと横の慣性が徐々に収まる。
